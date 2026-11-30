@@ -115,7 +115,7 @@ The deployed sheet and the Apps Script access policy should be reviewed before c
 npm run lint
 npm run build
 ```
-
+  
 Deploy the contents of `dist/` to Vercel, Netlify, Cloudflare Pages, or another static host. Configure the public `VITE_*` values in the hosting dashboard for production deployments.
 
 ## Project structure
