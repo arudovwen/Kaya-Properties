@@ -10,6 +10,7 @@ import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { MediaModal, MediaModalContent } from './components/MediaModal';
 import { Toast } from './components/Toast';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { CurrentOffersPage } from './pages/CurrentOffersPage';
@@ -160,6 +161,7 @@ export default function App() {
       />
 
       <Toast message={toastMessage} onDismiss={() => setToastMessage(null)} />
+      <OfflineIndicator />
     </div>
   );
 }

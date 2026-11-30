@@ -27,12 +27,14 @@ export function CurrentOffersPage({
     return estates.flatMap((estate) => {
       const opts = [
         {
+          id: `${estate.slug}-starting`,
           label: `${estate.name} — ${estate.startingLabel} (${formatMillions(estate.startingPrice)})`,
           price: estate.startingPrice,
         },
       ];
       if (estate.executivePrice && estate.executivePrice !== estate.startingPrice) {
         opts.push({
+          id: `${estate.slug}-executive`,
           label: `${estate.name} — ${estate.executiveLabel} (${formatMillions(estate.executivePrice)})`,
           price: estate.executivePrice,
         });
@@ -41,10 +43,12 @@ export function CurrentOffersPage({
     });
   }, [estates]);
 
-  const [selectedCalcPrice, setSelectedCalcPrice] = useState<number>(
-    estates[0]?.startingPrice || 3500000
-  );
+  const [selectedCalcId, setSelectedCalcId] = useState<string>('');
   const [spreadMonths, setSpreadMonths] = useState<number>(6);
+
+  const activeCalcOption =
+    calculatorOptions.find((opt) => opt.id === selectedCalcId) || calculatorOptions[0];
+  const selectedCalcPrice = activeCalcOption?.price ?? 3500000;
 
   const filteredEstates = useMemo(() => {
     return estates.filter((estate) => {
@@ -398,12 +402,12 @@ export function CurrentOffersPage({
                     <div className="relative">
                       <select
                         id="calc-estate"
-                        value={selectedCalcPrice}
-                        onChange={(e) => setSelectedCalcPrice(Number(e.target.value))}
+                        value={activeCalcOption?.id ?? ''}
+                        onChange={(e) => setSelectedCalcId(e.target.value)}
                         className="w-full appearance-none bg-surface-container-low text-on-surface text-sm rounded-lg px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-primary"
                       >
                         {calculatorOptions.map((opt) => (
-                          <option key={opt.label} value={opt.price}>
+                          <option key={opt.id} value={opt.id}>
                             {opt.label}
                           </option>
                         ))}

@@ -1,12 +1,14 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import {
   INITIAL_WRITTEN_TESTIMONIALS,
   PageRoute,
   VIDEO_STORIES,
+  VideoStory,
   WrittenTestimonial,
   buildWhatsAppUrl,
 } from '../data/kayaData';
 import { submitLead } from '../config/integrations';
+import { fetchTestimonialsFromSheet } from '../services/testimonialsSheet';
 import { SafeImage } from '../components/SafeImage';
 import { MediaModalContent } from '../components/MediaModal';
 
@@ -112,6 +114,19 @@ export function TestimonialsPage({
   const [writtenStories, setWrittenStories] = useState<WrittenTestimonial[]>(
     INITIAL_WRITTEN_TESTIMONIALS
   );
+  const [videoStories, setVideoStories] = useState<VideoStory[]>(VIDEO_STORIES);
+
+  useEffect(() => {
+    let active = true;
+    fetchTestimonialsFromSheet().then(({ written, videos }) => {
+      if (!active) return;
+      setWrittenStories(written);
+      setVideoStories(videos);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Story submission form state
   const [fullName, setFullName] = useState('');
@@ -122,7 +137,7 @@ export function TestimonialsPage({
   const [consentCheck, setConsentCheck] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
 
-  const visibleVideoStories = VIDEO_STORIES.filter(
+  const visibleVideoStories = videoStories.filter(
     (v) => selectedCategory === 'all' || v.categories.includes(selectedCategory)
   );
   const visibleWrittenStories = writtenStories.filter(

@@ -30,7 +30,7 @@ export function normalizeImageUrl(raw: string, fallback: string): string {
  * Normalizes either a Google Sheets "Publish to web -> CSV" link or a standard
  * Google Sheets share link into a downloadable CSV URL.
  */
-function normalizeSheetCsvUrl(raw: string): string {
+export function normalizeSheetCsvUrl(raw: string): string {
   const url = raw.trim();
   if (!url) return '';
   if (url.includes('output=csv') || url.includes('tqx=out:csv') || url.endsWith('.csv')) {
@@ -48,7 +48,7 @@ function normalizeSheetCsvUrl(raw: string): string {
 /**
  * Minimal RFC-4180 CSV parser (handles quoted commas, escaped quotes, and CRLF).
  */
-function parseCsv(text: string): string[][] {
+export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';

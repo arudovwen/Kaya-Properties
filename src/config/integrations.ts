@@ -25,8 +25,10 @@ export const INTEGRATIONS = {
   selarBookUrl: cleanEnv('VITE_SELAR_BOOK_URL'),
   paystackBookUrl: cleanEnv('VITE_PAYSTACK_BOOK_URL'),
   tallyFormUrl: cleanEnv('VITE_TALLY_FORM_URL'),
+  formspreeUrl: cleanEnv('VITE_FORMSPREE_URL'),
   leadsWebhookUrl: cleanEnv('VITE_LEADS_WEBHOOK_URL'),
   estatesSheetCsvUrl: cleanEnv('VITE_ESTATES_SHEET_CSV_URL'),
+  testimonialsSheetCsvUrl: cleanEnv('VITE_TESTIMONIALS_SHEET_CSV_URL'),
 };
 
 export type LeadSource =
@@ -43,11 +45,34 @@ export interface LeadSubmissionResult {
   deliveredToWebhook: boolean;
 }
 
+async function postToEndpoint(
+  url: string,
+  record: Record<string, unknown>
+): Promise<boolean> {
+  try {
+    const isGoogleAppsScript = url.includes('script.google.com');
+    const response = await fetch(url, {
+      method: 'POST',
+      mode: isGoogleAppsScript ? 'no-cors' : 'cors',
+      headers: isGoogleAppsScript
+        ? { 'Content-Type': 'text/plain;charset=utf-8' }
+        : {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+      body: JSON.stringify(record),
+    });
+    return isGoogleAppsScript ? true : response.ok;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Dispatches form submissions to a free Google Sheets Apps Script webhook,
- * Tally/Formspree endpoint, or Make/Zapier webhook if `VITE_LEADS_WEBHOOK_URL`
- * is configured. Never throws on network/CORS hiccups so the visitor always
- * gets a fast, reliable confirmation experience.
+ * Dispatches form submissions to Formspree (`VITE_FORMSPREE_URL`) and/or a
+ * free Google Sheets Apps Script webhook (`VITE_LEADS_WEBHOOK_URL`) in parallel.
+ * Both can be enabled at the same time so you receive instant email alerts via
+ * Formspree while keeping an unlimited lead log in Google Sheets.
  */
 export async function submitLead(
   source: LeadSource,
@@ -70,23 +95,17 @@ export async function submitLead(
     // Ignore storage errors in restricted iframes or private mode
   }
 
-  const webhookUrl = INTEGRATIONS.leadsWebhookUrl;
-  if (!webhookUrl) {
+  const endpoints = Array.from(
+    new Set([INTEGRATIONS.formspreeUrl, INTEGRATIONS.leadsWebhookUrl].filter(Boolean))
+  );
+
+  if (endpoints.length === 0) {
     return { deliveredToWebhook: false };
   }
 
-  try {
-    const isGoogleAppsScript = webhookUrl.includes('script.google.com');
-    await fetch(webhookUrl, {
-      method: 'POST',
-      mode: isGoogleAppsScript ? 'no-cors' : 'cors',
-      headers: {
-        'Content-Type': isGoogleAppsScript ? 'text/plain;charset=utf-8' : 'application/json',
-      },
-      body: JSON.stringify(record),
-    });
-    return { deliveredToWebhook: true };
-  } catch {
-    return { deliveredToWebhook: false };
-  }
+  const results = await Promise.all(
+    endpoints.map((url) => postToEndpoint(url, record))
+  );
+
+  return { deliveredToWebhook: results.some(Boolean) };
 }

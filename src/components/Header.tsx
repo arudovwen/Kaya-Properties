@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { IMAGES, PageRoute, buildWhatsAppUrl } from '../data/kayaData';
 import { SafeImage } from './SafeImage';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
   currentRoute: PageRoute;
@@ -85,6 +86,7 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
 
           {/* Zone 3: Primary Action */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <PWAInstallButton variant="header" />
             <a
               href={buildWhatsAppUrl('Hello Kaya Properties, I have a question about Lagos land ownership.')}
               target="_blank"
@@ -130,6 +132,7 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
               })}
             </div>
             <div className="pt-3 border-t border-outline-variant/20 flex flex-col gap-2">
+              <PWAInstallButton variant="drawer" />
               <button
                 type="button"
                 onClick={() => handleNav('book-consultation')}
