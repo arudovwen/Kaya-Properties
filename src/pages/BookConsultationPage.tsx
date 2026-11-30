@@ -1,6 +1,7 @@
 import { FormEvent, useMemo, useState } from 'react';
 import { PageRoute, buildWhatsAppUrl } from '../data/kayaData';
 import { INTEGRATIONS, submitLead } from '../config/integrations';
+import { ButtonSpinner } from '../components/ButtonSpinner';
 
 interface BookConsultationPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -81,6 +82,7 @@ export function BookConsultationPage({
   const [notes, setNotes] = useState('');
   const [ndprConsent, setNdprConsent] = useState(true);
   const [confirmed, setConfirmed] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const firstDay = new Date(currentYear, currentMonth, 1).getDay();
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
@@ -113,23 +115,28 @@ export function BookConsultationPage({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !email.trim() || !ndprConsent) return;
-    await submitLead('consultation', {
-      fullName: fullName.trim(),
-      phone: phone.trim(),
-      email: email.trim(),
-      country: country.trim(),
-      interest,
-      budget,
-      notes: notes.trim(),
-      date: `${MONTH_NAMES[currentMonth]} ${selectedDay}, ${currentYear}`,
-      time: `${selectedTime} ${timezone}`,
-      consultationType: selectedType,
-    });
-    setConfirmed(true);
-    onShowToast(
-      `Consultation confirmed for ${MONTH_NAMES[currentMonth].slice(0, 3)} ${selectedDay} at ${selectedTime} ${timezone}.`
-    );
+    if (isSubmitting || !fullName.trim() || !email.trim() || !ndprConsent) return;
+    setIsSubmitting(true);
+    try {
+      await submitLead('consultation', {
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        country: country.trim(),
+        interest,
+        budget,
+        notes: notes.trim(),
+        date: `${MONTH_NAMES[currentMonth]} ${selectedDay}, ${currentYear}`,
+        time: `${selectedTime} ${timezone}`,
+        consultationType: selectedType,
+      });
+      setConfirmed(true);
+      onShowToast(
+        `Consultation confirmed for ${MONTH_NAMES[currentMonth].slice(0, 3)} ${selectedDay} at ${selectedTime} ${timezone}.`
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -674,10 +681,21 @@ export function BookConsultationPage({
                     <div className="pt-2">
                       <button
                         type="submit"
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary hover:bg-primary-container px-8 py-4 text-sm font-semibold transition-all shadow-md hover:shadow-lg cursor-pointer"
+                        disabled={isSubmitting}
+                        aria-busy={isSubmitting}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary hover:bg-primary-container px-8 py-4 text-sm font-semibold transition-all shadow-md hover:shadow-lg cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                       >
-                        <span>Confirm Consultation</span>
-                        <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
+                        {isSubmitting ? (
+                          <>
+                            <ButtonSpinner />
+                            <span>Confirming Consultation...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Confirm Consultation</span>
+                            <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
+                          </>
+                        )}
                       </button>
                     </div>
                   </form>

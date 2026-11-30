@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { IMAGES, PageRoute, buildWhatsAppUrl } from '../data/kayaData';
 import { INTEGRATIONS, submitLead } from '../config/integrations';
 import { SafeImage } from '../components/SafeImage';
+import { ButtonSpinner } from '../components/ButtonSpinner';
 
 interface GetStartedPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -32,10 +33,12 @@ export function GetStartedPage({ onNavigate, onShowToast }: GetStartedPageProps)
   const [timeline, setTimeline] = useState('1-3 Months');
   const [source, setSource] = useState('Instagram');
   const [completed, setCompleted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const pct = Math.round((currentStep / totalSteps) * 100);
 
   const handleNext = async () => {
+    if (isSubmitting) return;
     if (currentStep === 1 && !ndprConsent) {
       onShowToast('Please accept the NDPR consent checkbox to continue.');
       return;
@@ -43,23 +46,28 @@ export function GetStartedPage({ onNavigate, onShowToast }: GetStartedPageProps)
     if (currentStep < totalSteps) {
       setCurrentStep((s) => s + 1);
     } else {
-      await submitLead('onboarding', {
-        fullName: fullName.trim(),
-        phone: phone.trim(),
-        email: email.trim(),
-        location,
-        goal,
-        budget,
-        timeline,
-        source,
-      });
-      setCompleted(true);
-      onShowToast(
-        `Profile brief ready${fullName ? ` for ${fullName}` : ''}! An advisor from Lekki Phase 1 is reviewing your goals.`
-      );
-      document
-        .getElementById('after-submission-preview')
-        ?.scrollIntoView({ behavior: 'smooth' });
+      setIsSubmitting(true);
+      try {
+        await submitLead('onboarding', {
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          email: email.trim(),
+          location,
+          goal,
+          budget,
+          timeline,
+          referralSource: source,
+        });
+        setCompleted(true);
+        onShowToast(
+          `Profile brief ready${fullName ? ` for ${fullName}` : ''}! An advisor from Lekki Phase 1 is reviewing your goals.`
+        );
+        document
+          .getElementById('after-submission-preview')
+          ?.scrollIntoView({ behavior: 'smooth' });
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -461,12 +469,23 @@ export function GetStartedPage({ onNavigate, onShowToast }: GetStartedPageProps)
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary hover:bg-primary-container px-8 py-3 text-sm font-semibold shadow-md transition-all cursor-pointer"
+                  disabled={isSubmitting}
+                  aria-busy={isSubmitting}
+                  className="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary hover:bg-primary-container px-8 py-3 text-sm font-semibold shadow-md transition-all cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
-                  <span>
-                    {currentStep === totalSteps ? 'Complete & Unlock Hub' : 'Next Step'}
-                  </span>
-                  <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  {isSubmitting ? (
+                    <>
+                      <ButtonSpinner />
+                      <span>Submitting Profile...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>
+                        {currentStep === totalSteps ? 'Complete & Unlock Hub' : 'Next Step'}
+                      </span>
+                      <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    </>
+                  )}
                 </button>
               </div>
             </form>

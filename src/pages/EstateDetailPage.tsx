@@ -3,6 +3,7 @@ import { ESTATES, Estate, PageRoute, buildWhatsAppUrl } from '../data/kayaData';
 import { submitLead } from '../config/integrations';
 import { SafeImage } from '../components/SafeImage';
 import { MediaModalContent } from '../components/MediaModal';
+import { ButtonSpinner } from '../components/ButtonSpinner';
 
 interface EstateDetailPageProps {
   estates: Estate[];
@@ -66,6 +67,8 @@ export function EstateDetailPage({
   const [date, setDate] = useState('');
   const [consent, setConsent] = useState(false);
   const [bookingSubmitted, setBookingSubmitted] = useState(false);
+  const [isBookingSubmitting, setIsBookingSubmitting] = useState(false);
+  const [isBrochureSubmitting, setIsBrochureSubmitting] = useState(false);
 
   const basePrice =
     selectedPlot === 'starter' ? estate.startingPrice : estate.executivePrice;
@@ -79,31 +82,42 @@ export function EstateDetailPage({
 
   const handleInspectionSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!consent) return;
-    await submitLead('site-inspection', {
-      estate: estate.name,
-      inspectionMode,
-      fullName: fullName.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      preferredDate: date,
-    });
-    setBookingSubmitted(true);
-    onShowToast(`Site inspection request received for ${estate.name}.`);
+    if (isBookingSubmitting || !consent) return;
+    setIsBookingSubmitting(true);
+    try {
+      await submitLead('site-inspection', {
+        estate: estate.name,
+        inspectionMode,
+        fullName: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        preferredDate: date,
+      });
+      setBookingSubmitted(true);
+      onShowToast(`Site inspection request received for ${estate.name}.`);
+    } finally {
+      setIsBookingSubmitting(false);
+    }
   };
 
   const handleBrochureSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isBrochureSubmitting) return;
     const targetEmail = brochureEmail.trim();
-    await submitLead('brochure-request', {
-      estate: estate.name,
-      email: targetEmail,
-    });
-    setBrochureModalOpen(false);
-    setBrochureEmail('');
-    onShowToast(
-      `Masterplan & Alausa Survey Coordinate PDF sent to ${targetEmail || 'your inbox'}.`
-    );
+    setIsBrochureSubmitting(true);
+    try {
+      await submitLead('brochure-request', {
+        estate: estate.name,
+        email: targetEmail,
+      });
+      setBrochureModalOpen(false);
+      setBrochureEmail('');
+      onShowToast(
+        `Masterplan & Alausa Survey Coordinate PDF sent to ${targetEmail || 'your inbox'}.`
+      );
+    } finally {
+      setIsBrochureSubmitting(false);
+    }
   };
 
   const openDroneTour = () => {
@@ -978,10 +992,21 @@ export function EstateDetailPage({
 
               <button
                 type="submit"
-                className="w-full py-4 px-8 rounded-full bg-secondary-container text-on-secondary-fixed text-sm font-bold hover:bg-secondary-fixed transition-colors shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                disabled={isBookingSubmitting}
+                aria-busy={isBookingSubmitting}
+                className="w-full py-4 px-8 rounded-full bg-secondary-container text-on-secondary-fixed text-sm font-bold hover:bg-secondary-fixed transition-colors shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
               >
-                <span className="material-symbols-outlined text-[20px]">calendar_today</span>
-                Confirm Site Inspection Schedule
+                {isBookingSubmitting ? (
+                  <>
+                    <ButtonSpinner />
+                    <span>Scheduling Inspection...</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="material-symbols-outlined text-[20px]">calendar_today</span>
+                    <span>Confirm Site Inspection Schedule</span>
+                  </>
+                )}
               </button>
             </form>
           )}
@@ -1161,9 +1186,18 @@ export function EstateDetailPage({
               </div>
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-full bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors shadow-md cursor-pointer"
+                disabled={isBrochureSubmitting}
+                aria-busy={isBrochureSubmitting}
+                className="w-full py-3.5 rounded-full bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors shadow-md inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
               >
-                Download PDF Guidebook
+                {isBrochureSubmitting ? (
+                  <>
+                    <ButtonSpinner />
+                    <span>Sending PDF Guidebook...</span>
+                  </>
+                ) : (
+                  <span>Download PDF Guidebook</span>
+                )}
               </button>
             </form>
           </div>

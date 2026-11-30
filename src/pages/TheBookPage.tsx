@@ -2,6 +2,7 @@ import { FormEvent, useState } from 'react';
 import { BOOK_CHAPTERS, IMAGES, PageRoute, buildWhatsAppUrl } from '../data/kayaData';
 import { INTEGRATIONS, submitLead } from '../config/integrations';
 import { SafeImage } from '../components/SafeImage';
+import { ButtonSpinner } from '../components/ButtonSpinner';
 
 interface TheBookPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -36,36 +37,48 @@ export function TheBookPage({ onNavigate, onShowToast }: TheBookPageProps) {
   const [buyerEmail, setBuyerEmail] = useState('');
   const [buyerName, setBuyerName] = useState('');
   const [checkoutComplete, setCheckoutComplete] = useState(false);
+  const [isCheckoutSubmitting, setIsCheckoutSubmitting] = useState(false);
 
   const [leadEmail, setLeadEmail] = useState('');
   const [leadSubmitted, setLeadSubmitted] = useState(false);
+  const [isLeadSubmitting, setIsLeadSubmitting] = useState(false);
 
   const primaryExternalCheckoutUrl =
     INTEGRATIONS.selarBookUrl || INTEGRATIONS.paystackBookUrl;
 
   const handleCheckoutSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!buyerEmail.trim()) return;
-    await submitLead('book-order', {
-      buyerName: buyerName.trim(),
-      buyerEmail: buyerEmail.trim(),
-      gateway: selectedGateway,
-      amount: 15000,
-    });
-    setCheckoutComplete(true);
-    onShowToast(
-      `Order confirmed via ${selectedGateway}! Digital PDF & e-book access sent to ${buyerEmail}.`
-    );
+    if (isCheckoutSubmitting || !buyerEmail.trim()) return;
+    setIsCheckoutSubmitting(true);
+    try {
+      await submitLead('book-order', {
+        buyerName: buyerName.trim(),
+        buyerEmail: buyerEmail.trim(),
+        gateway: selectedGateway,
+        amount: 15000,
+      });
+      setCheckoutComplete(true);
+      onShowToast(
+        `Order confirmed via ${selectedGateway}! Digital PDF & e-book access sent to ${buyerEmail}.`
+      );
+    } finally {
+      setIsCheckoutSubmitting(false);
+    }
   };
 
   const handleLeadSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!leadEmail.trim()) return;
+    if (isLeadSubmitting || !leadEmail.trim()) return;
     const submittedEmail = leadEmail.trim();
-    await submitLead('cheat-sheet', { email: submittedEmail });
-    setLeadSubmitted(true);
-    onShowToast(`Free Diaspora Land-Buying Cheat Sheet sent to ${submittedEmail}.`);
-    setLeadEmail('');
+    setIsLeadSubmitting(true);
+    try {
+      await submitLead('cheat-sheet', { email: submittedEmail });
+      setLeadSubmitted(true);
+      onShowToast(`Free Diaspora Land-Buying Cheat Sheet sent to ${submittedEmail}.`);
+      setLeadEmail('');
+    } finally {
+      setIsLeadSubmitting(false);
+    }
   };
 
   const scrollToSample = () => {
@@ -335,10 +348,21 @@ export function TheBookPage({ onNavigate, onShowToast }: TheBookPageProps) {
             />
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-container px-7 py-4 text-sm font-semibold shadow-md transition-colors shrink-0 cursor-pointer"
+              disabled={isLeadSubmitting}
+              aria-busy={isLeadSubmitting}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-container px-7 py-4 text-sm font-semibold shadow-md transition-colors shrink-0 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
             >
-              <span>Send Me the Cheat Sheet</span>
-              <span className="material-symbols-outlined text-[18px]">send</span>
+              {isLeadSubmitting ? (
+                <>
+                  <ButtonSpinner />
+                  <span>Sending...</span>
+                </>
+              ) : (
+                <>
+                  <span>Send Me the Cheat Sheet</span>
+                  <span className="material-symbols-outlined text-[18px]">send</span>
+                </>
+              )}
             </button>
           </form>
 
@@ -603,10 +627,21 @@ export function TheBookPage({ onNavigate, onShowToast }: TheBookPageProps) {
 
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary hover:bg-primary-container py-3.5 text-sm font-semibold shadow-md transition-colors cursor-pointer"
+                  disabled={isCheckoutSubmitting}
+                  aria-busy={isCheckoutSubmitting}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary hover:bg-primary-container py-3.5 text-sm font-semibold shadow-md transition-colors cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
-                  <span className="material-symbols-outlined text-[18px]">lock</span>
-                  <span>Pay ₦15,000 via {selectedGateway}</span>
+                  {isCheckoutSubmitting ? (
+                    <>
+                      <ButtonSpinner />
+                      <span>Processing Order...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="material-symbols-outlined text-[18px]">lock</span>
+                      <span>Pay ₦15,000 via {selectedGateway}</span>
+                    </>
+                  )}
                 </button>
                 <a
                   href={buildWhatsAppUrl(

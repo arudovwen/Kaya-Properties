@@ -6,6 +6,7 @@ import {
   buildWhatsAppUrl,
 } from '../data/kayaData';
 import { submitLead } from '../config/integrations';
+import { ButtonSpinner } from '../components/ButtonSpinner';
 
 interface ContactPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -42,24 +43,32 @@ export function ContactPage({ onNavigate, onShowToast }: ContactPageProps) {
   const [ndprConsent, setNdprConsent] = useState(false);
 
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedInfo, setSubmittedInfo] = useState({ name: '', channel: 'WhatsApp' });
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !email.trim() || !phone.trim() || !subject || !ndprConsent) return;
+    if (isSubmitting || !fullName.trim() || !email.trim() || !phone.trim() || !subject || !ndprConsent) {
+      return;
+    }
 
-    await submitLead('contact-inquiry', {
-      fullName: fullName.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      residence,
-      subject,
-      preferredChannel: channel,
-      message: message.trim(),
-    });
-    setSubmittedInfo({ name: fullName.trim(), channel });
-    setSubmitted(true);
-    onShowToast('Inquiry received! An estate advisor will reply within 2 business hours.');
+    setIsSubmitting(true);
+    try {
+      await submitLead('contact-inquiry', {
+        fullName: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        residence,
+        subject,
+        preferredChannel: channel,
+        message: message.trim(),
+      });
+      setSubmittedInfo({ name: fullName.trim(), channel });
+      setSubmitted(true);
+      onShowToast('Inquiry received! An estate advisor will reply within 2 business hours.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -578,10 +587,21 @@ export function ContactPage({ onNavigate, onShowToast }: ContactPageProps) {
                     <div className="pt-2">
                       <button
                         type="submit"
-                        className="w-full py-4 px-6 rounded-full bg-primary hover:bg-primary-container text-on-primary text-sm font-semibold flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+                        disabled={isSubmitting}
+                        aria-busy={isSubmitting}
+                        className="w-full py-4 px-6 rounded-full bg-primary hover:bg-primary-container text-on-primary text-sm font-semibold flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                       >
-                        <span>Send Inquiry to Advisory Desk</span>
-                        <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                        {isSubmitting ? (
+                          <>
+                            <ButtonSpinner />
+                            <span>Sending Inquiry...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Send Inquiry to Advisory Desk</span>
+                            <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                          </>
+                        )}
                       </button>
                     </div>
                   </form>

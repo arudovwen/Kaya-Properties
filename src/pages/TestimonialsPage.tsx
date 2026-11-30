@@ -11,6 +11,7 @@ import { submitLead } from '../config/integrations';
 import { fetchTestimonialsFromSheet } from '../services/testimonialsSheet';
 import { SafeImage } from '../components/SafeImage';
 import { MediaModalContent } from '../components/MediaModal';
+import { ButtonSpinner } from '../components/ButtonSpinner';
 
 interface TestimonialsPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -136,6 +137,7 @@ export function TestimonialsPage({
   const [storyText, setStoryText] = useState('');
   const [consentCheck, setConsentCheck] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const visibleVideoStories = videoStories.filter(
     (v) => selectedCategory === 'all' || v.categories.includes(selectedCategory)
@@ -146,50 +148,55 @@ export function TestimonialsPage({
 
   const handleStorySubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !storyText.trim() || !consentCheck) return;
+    if (isSubmitting || !fullName.trim() || !storyText.trim() || !consentCheck) return;
 
-    await submitLead('testimonial', {
-      fullName: fullName.trim(),
-      contactInfo: contactInfo.trim(),
-      estate: estateSelect,
-      category: buyerCategory,
-      story: storyText.trim(),
-    });
+    setIsSubmitting(true);
+    try {
+      await submitLead('testimonial', {
+        fullName: fullName.trim(),
+        contactInfo: contactInfo.trim(),
+        estate: estateSelect,
+        category: buyerCategory,
+        story: storyText.trim(),
+      });
 
-    const estateLabels: Record<string, string> = {
-      ibile: 'Ibile City',
-      gafford: 'Gafford Estate',
-      solace: 'Solace Garden',
-      other: 'Kaya Estate',
-    };
+      const estateLabels: Record<string, string> = {
+        ibile: 'Ibile City',
+        gafford: 'Gafford Estate',
+        solace: 'Solace Garden',
+        other: 'Kaya Estate',
+      };
 
-    const parts = fullName.trim().split(/\s+/);
-    const initials =
-      parts.length >= 2
-        ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
-        : fullName.trim().slice(0, 2).toUpperCase();
+      const parts = fullName.trim().split(/\s+/);
+      const initials =
+        parts.length >= 2
+          ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+          : fullName.trim().slice(0, 2).toUpperCase();
 
-    const newStory: WrittenTestimonial = {
-      id: `user-${Date.now()}`,
-      title: `“${storyText.trim().slice(0, 68)}${storyText.trim().length > 68 ? '...' : ''}”`,
-      body: storyText.trim(),
-      author: fullName.trim(),
-      initials,
-      meta: `Verified Client · ${estateLabels[estateSelect] || 'Lagos'}`,
-      tag: 'Deed Verified',
-      categories: [buyerCategory || 'first-time'],
-      avatarBg: 'bg-primary text-on-primary',
-    };
+      const newStory: WrittenTestimonial = {
+        id: `user-${Date.now()}`,
+        title: `“${storyText.trim().slice(0, 68)}${storyText.trim().length > 68 ? '...' : ''}”`,
+        body: storyText.trim(),
+        author: fullName.trim(),
+        initials,
+        meta: `Verified Client · ${estateLabels[estateSelect] || 'Lagos'}`,
+        tag: 'Deed Verified',
+        categories: [buyerCategory || 'first-time'],
+        avatarBg: 'bg-primary text-on-primary',
+      };
 
-    setWrittenStories((prev) => [newStory, ...prev]);
-    setSubmittedSuccess(true);
-    onShowToast('Thank you for sharing your journey! Your testimonial has been added below.');
-    setFullName('');
-    setContactInfo('');
-    setEstateSelect('');
-    setBuyerCategory('');
-    setStoryText('');
-    setConsentCheck(false);
+      setWrittenStories((prev) => [newStory, ...prev]);
+      setSubmittedSuccess(true);
+      onShowToast('Thank you for sharing your journey! Your testimonial has been added below.');
+      setFullName('');
+      setContactInfo('');
+      setEstateSelect('');
+      setBuyerCategory('');
+      setStoryText('');
+      setConsentCheck(false);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -675,9 +682,18 @@ export function TestimonialsPage({
               <div className="pt-2 flex justify-center">
                 <button
                   type="submit"
-                  className="px-10 py-3 rounded-full bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-all shadow-md cursor-pointer"
+                  disabled={isSubmitting}
+                  aria-busy={isSubmitting}
+                  className="px-10 py-3 rounded-full bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-all shadow-md inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
-                  Submit Your Story
+                  {isSubmitting ? (
+                    <>
+                      <ButtonSpinner />
+                      <span>Submitting Story...</span>
+                    </>
+                  ) : (
+                    <span>Submit Your Story</span>
+                  )}
                 </button>
               </div>
             </form>
