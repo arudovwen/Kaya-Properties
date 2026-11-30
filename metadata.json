@@ -1,0 +1,6 @@
+{
+  "name": "Kaya Properties & Investment",
+  "description": "Eco-conscious, education-led land estate and real estate advisory in Lagos, Nigeria.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
