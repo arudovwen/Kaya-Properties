@@ -103,20 +103,12 @@ export function Header({ currentRoute, estates, onNavigate }: HeaderProps) {
         <div
           className={`relative mx-auto transition-all duration-300 ease-out ${
             scrolled
-              ? 'max-w-7xl lg:rounded-2xl bg-surface-container-lowest/92 backdrop-blur-2xl shadow-[0_12px_36px_rgba(1,45,29,0.10)] border-b lg:border border-primary/[0.08]'
-              : 'w-full bg-surface/88 backdrop-blur-xl border-b border-primary/[0.06] shadow-[0_1px_12px_rgba(1,45,29,0.03)]'
+              ? 'max-w-7xl lg:rounded-full bg-surface-container-lowest/92 backdrop-blur-2xl shadow-[0_14px_40px_rgba(1,45,29,0.11)] border-b lg:border border-primary/[0.09]'
+              : 'w-full bg-surface/90 backdrop-blur-xl border-b border-primary/[0.07] shadow-[0_1px_12px_rgba(1,45,29,0.03)]'
           }`}
         >
-          {/* Subtle top warm-gold architectural hairline */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-secondary-fixed-dim/80 to-transparent transition-opacity duration-300 ${
-              scrolled ? 'lg:rounded-t-2xl opacity-100' : 'opacity-70'
-            }`}
-          />
-
-          <div className="h-16 lg:h-[74px] max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 lg:gap-8">
-            {/* Zone 1: Brand Mark (and mobile drawer trigger) */}
+          <div className="h-16 lg:h-[76px] max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 lg:gap-6">
+            {/* Zone 1: Brand Mark & Mobile Trigger */}
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
@@ -133,7 +125,7 @@ export function Header({ currentRoute, estates, onNavigate }: HeaderProps) {
                 type="button"
                 aria-label="Kaya Properties Home"
                 onClick={() => handleNav('home')}
-                className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg py-1 transition-transform duration-200 hover:opacity-90 cursor-pointer"
+                className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg py-1 transition-opacity duration-200 hover:opacity-85 cursor-pointer"
               >
                 <SafeImage
                   src={IMAGES.logo}
@@ -144,10 +136,10 @@ export function Header({ currentRoute, estates, onNavigate }: HeaderProps) {
               </button>
             </div>
 
-            {/* Zone 2: Editorial Desktop Navigation */}
+            {/* Zone 2: Sculpted Recessed Desktop Navigation Track */}
             <nav
               aria-label="Primary navigation"
-              className="hidden lg:flex items-center gap-7"
+              className="hidden lg:flex items-center gap-0.5 rounded-full bg-surface-container-low/90 border border-primary/[0.07] p-1.5 shadow-[inset_0_1px_2px_rgba(1,45,29,0.04)]"
             >
               {NAV_LINKS.map((item) => {
                 const isActive =
@@ -170,32 +162,30 @@ export function Header({ currentRoute, estates, onNavigate }: HeaderProps) {
                         aria-current={isActive ? 'page' : undefined}
                         aria-expanded={estatesMenuOpen}
                         aria-haspopup="menu"
-                        className={`relative inline-flex items-center gap-1 py-2 text-[13.5px] tracking-[0.015em] whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer group ${
+                        className={`relative h-9 px-3.5 rounded-full inline-flex items-center gap-1 text-[13px] tracking-[0.01em] whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
                           isActive
                             ? 'text-primary font-semibold'
-                            : 'text-on-surface-variant font-medium hover:text-primary'
+                            : 'text-on-surface-variant font-medium hover:text-primary hover:bg-surface-container-lowest/60'
                         }`}
                       >
-                        <span>{item.label}</span>
+                        {isActive && (
+                          <motion.span
+                            layoutId="kaya-nav-active-pill"
+                            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                            className="absolute inset-0 rounded-full bg-surface-container-lowest shadow-[0_2px_10px_rgba(1,45,29,0.08)] ring-1 ring-primary/[0.08]"
+                          />
+                        )}
+                        <span className="relative z-10">{item.label}</span>
                         <span
-                          className={`material-symbols-outlined text-[16px] transition-transform duration-200 ${
+                          className={`relative z-10 material-symbols-outlined text-[16px] leading-none transition-transform duration-200 ${
                             estatesMenuOpen ? 'rotate-180 text-secondary' : 'opacity-70'
                           }`}
                         >
                           expand_more
                         </span>
-                        {isActive ? (
-                          <motion.span
-                            layoutId="kaya-nav-active-underline"
-                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                            className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-gradient-to-r from-primary via-secondary-fixed-dim to-primary"
-                          />
-                        ) : (
-                          <span className="absolute bottom-0 left-0 right-0 h-[1.5px] rounded-full bg-secondary-fixed-dim scale-x-0 origin-center transition-transform duration-200 group-hover:scale-x-100" />
-                        )}
                       </button>
 
-                      {/* Editorial Estates Mega-Preview Panel */}
+                      {/* Editorial Estates Mega-Preview Dropdown */}
                       <AnimatePresence>
                         {estatesMenuOpen && (
                           <motion.div
@@ -204,10 +194,10 @@ export function Header({ currentRoute, estates, onNavigate }: HeaderProps) {
                             exit={{ opacity: 0, y: 8, scale: 0.98 }}
                             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                             role="menu"
-                            className="absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[560px] z-50"
+                            className="absolute left-1/2 -translate-x-1/2 top-full pt-3.5 w-[560px] z-50"
                           >
-                            <div className="rounded-2xl bg-surface-container-lowest/98 backdrop-blur-2xl shadow-[0_24px_60px_rgba(1,45,29,0.16)] border border-primary/[0.08] overflow-hidden">
-                              <div className="px-5 py-3.5 bg-surface-container-low/70 border-b border-primary/[0.06] flex items-center justify-between">
+                            <div className="rounded-2xl bg-surface-container-lowest/98 backdrop-blur-2xl shadow-[0_24px_64px_rgba(1,45,29,0.16)] border border-primary/[0.09] overflow-hidden">
+                              <div className="px-5 py-3.5 bg-surface-container-low/80 border-b border-primary/[0.06] flex items-center justify-between">
                                 <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-secondary">
                                   Verified Lagos Portfolio
                                 </span>
@@ -248,7 +238,8 @@ export function Header({ currentRoute, estates, onNavigate }: HeaderProps) {
                                         {estate.location}
                                       </p>
                                       <p className="text-[11.5px] font-semibold text-primary tabular-nums mt-0.5">
-                                        From {formatMillions(estate.startingPrice)} · {estate.titleStatus.split(' ')[0]}
+                                        From {formatMillions(estate.startingPrice)} ·{' '}
+                                        {estate.titleStatus.split(' ')[0]}
                                       </p>
                                     </div>
                                   </button>
@@ -284,28 +275,26 @@ export function Header({ currentRoute, estates, onNavigate }: HeaderProps) {
                     type="button"
                     onClick={() => handleNav(item.route)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`relative py-2 text-[13.5px] tracking-[0.015em] whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer group ${
+                    className={`relative h-9 px-3.5 rounded-full inline-flex items-center text-[13px] tracking-[0.01em] whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
                       isActive
                         ? 'text-primary font-semibold'
-                        : 'text-on-surface-variant font-medium hover:text-primary'
+                        : 'text-on-surface-variant font-medium hover:text-primary hover:bg-surface-container-lowest/60'
                     }`}
                   >
-                    <span>{item.label}</span>
-                    {isActive ? (
+                    {isActive && (
                       <motion.span
-                        layoutId="kaya-nav-active-underline"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-gradient-to-r from-primary via-secondary-fixed-dim to-primary"
+                        layoutId="kaya-nav-active-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        className="absolute inset-0 rounded-full bg-surface-container-lowest shadow-[0_2px_10px_rgba(1,45,29,0.08)] ring-1 ring-primary/[0.08]"
                       />
-                    ) : (
-                      <span className="absolute bottom-0 left-0 right-0 h-[1.5px] rounded-full bg-secondary-fixed-dim scale-x-0 origin-center transition-transform duration-200 group-hover:scale-x-100" />
                     )}
+                    <span className="relative z-10">{item.label}</span>
                   </button>
                 );
               })}
             </nav>
 
-            {/* Zone 3: Primary Action */}
+            {/* Zone 3: Luxury Primary CTA + Subtle Utility Action */}
             <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
               <PWAInstallButton variant="header" />
               <a
@@ -322,32 +311,32 @@ export function Header({ currentRoute, estates, onNavigate }: HeaderProps) {
               <button
                 type="button"
                 onClick={() => handleNav('book-consultation')}
-                className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-primary text-on-primary hover:bg-primary-container px-4 sm:px-5 lg:px-6 py-2.5 text-xs sm:text-[13.5px] font-semibold tracking-[0.01em] whitespace-nowrap shrink-0 transition-all duration-200 shadow-[0_4px_16px_rgba(1,45,29,0.18)] hover:shadow-[0_8px_24px_rgba(1,45,29,0.28)] ring-1 ring-secondary-fixed/25 cursor-pointer"
+                className="group relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-full bg-primary text-on-primary hover:bg-primary-container pl-4 sm:pl-5 pr-2 sm:pr-2.5 py-2 text-xs sm:text-[13px] font-semibold tracking-[0.01em] whitespace-nowrap shrink-0 transition-all duration-200 shadow-[0_6px_20px_rgba(1,45,29,0.20)] hover:shadow-[0_10px_28px_rgba(1,45,29,0.30)] ring-1 ring-secondary-fixed/25 cursor-pointer"
               >
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full"
                 />
                 <span>Book a Consultation</span>
-                <span className="material-symbols-outlined text-[16px] text-secondary-fixed transition-transform duration-200 group-hover:translate-x-0.5 hidden sm:inline">
-                  arrow_forward
+                <span className="w-7 h-7 rounded-full bg-secondary-fixed/20 text-secondary-fixed flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:bg-secondary-fixed group-hover:text-on-secondary-fixed">
+                  <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
                 </span>
               </button>
             </div>
           </div>
 
-          {/* Subtle gold scroll-progress rail along the bottom hairline */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] overflow-hidden ${
-              scrolled ? 'lg:rounded-b-2xl' : ''
-            }`}
-          >
+          {/* Subtle scroll-progress line only when scrolled */}
+          {!scrolled && scrollProgress > 0.01 && (
             <div
-              className="h-full w-full origin-left bg-gradient-to-r from-primary via-secondary-fixed-dim to-secondary transition-transform duration-150 ease-out"
-              style={{ transform: `scaleX(${scrollProgress})` }}
-            />
-          </div>
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] overflow-hidden"
+            >
+              <div
+                className="h-full w-full origin-left bg-gradient-to-r from-primary via-secondary-fixed-dim to-secondary transition-transform duration-150 ease-out"
+                style={{ transform: `scaleX(${scrollProgress})` }}
+              />
+            </div>
+          )}
         </div>
       </header>
 

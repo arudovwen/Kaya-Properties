@@ -16,7 +16,7 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
   const buttonClasses =
     variant === 'drawer'
       ? 'w-full py-2.5 px-4 rounded-full bg-primary-fixed text-on-primary-fixed hover:bg-primary-fixed-dim text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer'
-      : 'hidden sm:inline-flex items-center justify-center gap-1.5 rounded-full bg-surface-container text-primary hover:bg-primary-fixed px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer';
+      : 'hidden xl:inline-flex items-center justify-center gap-1.5 rounded-full bg-surface-container-lowest/90 border border-primary/15 text-primary hover:border-secondary-fixed-dim hover:bg-surface-container-low px-3.5 h-10 text-xs font-semibold whitespace-nowrap shrink-0 transition-all shadow-[0_1px_4px_rgba(1,45,29,0.05)] cursor-pointer';
 
   if (isInstallable) {
     return (
