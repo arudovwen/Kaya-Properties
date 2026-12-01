@@ -105,7 +105,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface font-sans">
-      <Header currentRoute={currentRoute} onNavigate={handleNavigate} />
+      <Header currentRoute={currentRoute} estates={estates} onNavigate={handleNavigate} />
 
       <main className="flex-1 w-full pt-16 lg:pt-20 bg-surface">
         {currentRoute === 'home' && (
